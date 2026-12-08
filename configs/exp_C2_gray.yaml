@@ -1,0 +1,7 @@
+# C2 gray: identical to exp_C2_color except the model input is grayscale (luminance copied to
+# 3 channels, src/preprocess.py to_model_input) in training, validation, inference and evaluation.
+base: configs/synth_base_v2.yaml
+name: exp_C2_gray
+harmonize: true
+sources: {real: 0.595, procedural: 0.105, coco: 0.15, dtd: 0.15}
+input: {gray: true}

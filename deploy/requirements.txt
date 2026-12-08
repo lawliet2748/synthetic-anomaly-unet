@@ -1,0 +1,5 @@
+# deploy/socket_inspector.py with an .onnx model
+onnxruntime>=1.18          # or onnxruntime-gpu for NVIDIA GPU inference
+opencv-python>=4.8
+numpy>=1.24
+# with a .pt model additionally: torch, segmentation-models-pytorch and this project's src/

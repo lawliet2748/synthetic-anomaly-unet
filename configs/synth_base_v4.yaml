@@ -1,0 +1,21 @@
+# Base for exp_C4 (decided 2026-11-05): synth_base_v3.yaml + one production false-NG image as an extra
+# training background (source production_fp, a socket stain confirmed by the line, see docs/DESIGN.md).
+# Everything not listed here is inherited unchanged; validation backgrounds are exactly those of C3.
+extends: configs/synth_base_v3.yaml
+
+# production_fp has a FIXED small weight, not the equal per-source weight: one image at 1/10 would get
+# 48,000 of the 480,000 training samples (149x a kits7_arm2 image) and invite overfitting. 2% = 9,600
+# samples (30x a kits7_arm2 image, about one image per 3.6 batches); the other sources lose only 2%.
+# A one-image source has no second image for fake pastes: those samples become plain negatives
+# (src/synth.py paste_nulls), so about 4,800 positives + 4,800 plain negatives.
+backgrounds:
+  - {list: splits/train_bg.txt, weight: 0.108889}
+  - {list: splits/train_bg_extra.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits7_arm2.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits7_arm3.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits7_arm4.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits8_arm1.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits13_arm4.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits14_arm1.txt, weight: 0.108889}
+  - {list: splits/train_bg_kits14_arm3.txt, weight: 0.108889}
+  - {list: splits/train_bg_production_fp.txt, weight: 0.02}

@@ -1,0 +1,5 @@
+# Experiment A: external objects (COCO silhouettes + DTD texture polygons), pasted as-is.
+base: configs/synth_base.yaml
+name: exp_A
+harmonize: false
+sources: {coco: 0.5, dtd: 0.5}

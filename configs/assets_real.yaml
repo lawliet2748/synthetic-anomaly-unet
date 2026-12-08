@@ -1,0 +1,48 @@
+# Real defect asset library (scripts/build_real_assets.py). Sources: splits/material.txt only.
+seed: 0
+out_dir: data/assets/real
+
+extract:
+  pad_px: 4             # transparent margin around each cropped object
+  feather_px: 1.5       # inward alpha ramp at the mask edge (holes stay alpha 0)
+
+color_transfer:
+  # light2 background = material images outside the dilated object masks
+  bg_exclude_dilate_px: 5
+  # light1 background = all train_bg images at working scale
+  light1_source: splits/train_bg.txt
+  variants: [orig, meanstd, histmatch]
+
+# Which colour version of a real asset the synthesis uses (orig / histmatch files are kept
+# but unused).
+variant_probs:
+  relative: 0.75
+  meanstd: 0.25
+
+# relative mode (src/asset_color.py), rendered at paste time, not saved:
+#   L = soft_clip(L_local_bg * lum_mult + g * (L_obj - mean L_obj))
+#   g = 1 within texture_edge_px of the alpha edge, smoothstep to tex_gain over texture_ramp_px
+#   (a, b) = light1 bg white point + saturation * ((a, b) - light2 bg white point)
+relative:
+  lum_mult_range: [0.5, 2.0]      # log-uniform
+  texture_gain_range: [1.0, 1.6]  # uniform, interior only
+  texture_edge_px: 2
+  texture_ramp_px: 2
+  lightness_knee: 10              # soft compression zone (L units) near 0 and 100
+  saturation_range: [0.8, 1.3]    # uniform
+
+viz_v2:
+  out_dir: outputs/viz/assets_real_v2
+  lum_mults: [0.5, 0.8, 1.2, 2.0]
+  tex_gain: 1.6        # fixed for display (upper limit = worst case)
+  saturation: 1.0      # fixed for display
+
+viz:
+  out_dir: outputs/viz/assets_real
+  cell_px: 200          # each panel is scaled (nearest) to fit this size
+  context_px: 20        # background context around pasted objects
+  # L1-01 (TEST image) reference crop: display only, never used for any computation.
+  # Fixed working-scale box (x0, y0, x1, y1) chosen by eye; the test mask is not read.
+  reference:
+    id: L1-01
+    box: [490, 385, 615, 520]

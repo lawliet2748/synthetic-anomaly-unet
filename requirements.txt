@@ -1,0 +1,34 @@
+# Python 3.12, Windows, RTX 5070 (sm_120) -> needs CUDA 12.8+ wheels.
+# Install torch first:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# then:
+#   pip install -r requirements.txt
+torch
+torchvision
+
+# models
+segmentation-models-pytorch
+timm
+segment-anything
+grad-cam
+
+# image processing / augmentation
+opencv-python
+numpy
+pillow
+scikit-image
+albumentations
+
+# datasets
+pycocotools
+
+# tooling
+gradio
+pyyaml
+tensorboard
+matplotlib
+tqdm
+
+# deploy / ONNX export
+onnx
+onnxruntime

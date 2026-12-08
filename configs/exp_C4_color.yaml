@@ -1,0 +1,7 @@
+# C4 colour: exp_C3_color + one production false-NG image as training background at a fixed 2%
+# (configs/synth_base_v4.yaml). Synthesis, steps, seed and schedule are the same as exp_C3_color.
+base: configs/synth_base_v4.yaml
+name: exp_C4_color
+harmonize: true
+sources: {real: 0.595, procedural: 0.105, coco: 0.15, dtd: 0.15}
+input: {gray: false}

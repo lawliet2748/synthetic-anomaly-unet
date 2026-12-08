@@ -1,0 +1,25 @@
+# PatchCore comparison baseline (unsupervised). Decided 2026-10-06, before any test result.
+# Implementation: anomalib 2.6.2 PatchcoreModel (feature extractor, 3x3 pooling, embedding,
+# NN search, image score, anomaly map sigma 4) + src/patchcore.py memory-bounded bank build.
+name: patchcore
+model:
+  backbone: wide_resnet50_2
+  layers: [layer2, layer3]        # paper default; 640 input -> 80 x 80 patches, 1536 dims
+  num_neighbors: 9                # anomalib default (image-score re-weighting)
+input:
+  gray: false                     # colour, same shared preprocessing as exp_C2_color (640 x 640)
+memory_bank:
+  train_lists: [splits/train_bg.txt, splits/train_bg_extra.txt]   # 220 + 1568, same as exp_C2_color
+  pool_fraction: 0.10             # per image, greedy k-center inside the image
+  pool_mode: local_coreset
+  pool_dtype: float16             # pool ~1.14 M x 1536 -> 3.5 GB RAM
+  bank_fraction: 0.01             # of ALL training patches -> 114,432 embeddings (~700 MB fp32)
+  proj_dim: 128                   # random projection used for greedy k-center
+  seed: 0
+  out_dir: runs/patchcore         # memory bank files are not in git
+threshold:
+  val_lists: [splits/val_bg.txt, splits/val_bg_extra.txt]          # 30 + 83 clean images
+  pixel_quantile: 0.9999          # primary rule: per val source, then the larger of the two
+  ng_area_px: 300                 # largest 8-connected region >= 300 px -> NG (same as UNet)
+  connectivity: 8
+  image_score: map_max            # reference rule: max of the anomaly map; threshold = max over val

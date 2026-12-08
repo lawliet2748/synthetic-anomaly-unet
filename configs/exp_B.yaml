@@ -1,0 +1,5 @@
+# Experiment B: real defect assets + procedural shapes, with colour transfer + harmonisation.
+base: configs/synth_base.yaml
+name: exp_B
+harmonize: true
+sources: {real: 0.85, procedural: 0.15}

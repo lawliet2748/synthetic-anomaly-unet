@@ -1,0 +1,7 @@
+# C3 colour: exp_C2_color synthesis (same sources, harmonised) on light1 + pass_extra + seven new
+# lightings, each background source weighted equally (configs/synth_base_v3.yaml).
+base: configs/synth_base_v3.yaml
+name: exp_C3_color
+harmonize: true
+sources: {real: 0.595, procedural: 0.105, coco: 0.15, dtd: 0.15}
+input: {gray: false}

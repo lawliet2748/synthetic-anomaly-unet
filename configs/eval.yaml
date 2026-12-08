@@ -1,0 +1,61 @@
+# Real-test evaluation (eval/evaluate.py). Decision rules fixed in docs/DESIGN.md BEFORE any test
+# image was read (2026-09-29); do not change them based on test results.
+experiments: [exp_A, exp_B, exp_C, exp_C2_color, exp_C2_gray]
+# test_pass_extra grouping (fixed 2026-09-30 before any C2 result): white balance by the image's
+# Lab b mean, location of the largest NG region by its centre's distance to the image border
+wb_groups: {blue_below: 0.0, yellow_from: 6.0}
+edge_band_px: 40
+checkpoint: last.pt            # pre-decided; never pick checkpoints by test results
+prob_threshold: 0.5            # binarisation for connected components / masks
+ng_area_px: 300                # PRIMARY decision: largest connected component area >= 300 -> NG
+primary_score: max_cc_area
+reference_score: max_prob      # reported only
+out_viz: outputs/viz/eval
+out_data: outputs/eval
+report: outputs/report.md
+notes: eval/report_notes.md    # hand-written observations appended to the report if present
+
+# New-lighting regression (eval/evaluate_new_lighting.py), fixed 2026-10-13 BEFORE exp_C3_color finished:
+# exp_C3_color is "worse" on a test set if, under the primary rule, it misses more defect images or
+# judges more clean / PASS images NG than exp_C2_color on that set. Secondary flags (reported, not
+# part of the verdict): a defect whose IoU drops by more than iou_drop_flag, or whose largest region
+# on the object shrinks below the NG area.
+regression:
+  baseline: exp_C2_color
+  candidate: exp_C3_color
+  iou_drop_flag: 0.05
+
+# exp_C4_color regression (eval/evaluate_c4.py), fixed 2026-11-05 BEFORE exp_C4_color was trained.
+# Same definition as C3: exp_C4_color is "worse" if, on any existing test set (main 59, test_pass_extra,
+# the seven held-out lightings, K73), under the primary rule it misses more defect images or judges
+# more clean / PASS images NG than exp_C3_color.
+# Flag (reported, not part of the verdict): a real defect's largest region shrinks by more than
+# defect_area_drop_flag (annotated defects: largest region on the object; K73, no mask: largest region).
+regression_c4:
+  baseline: exp_C3_color
+  candidate: exp_C4_color
+  defect_area_drop_flag: 0.20
+  feedback_image: data/raw/production_feedback/2026-11-02-20-11-54.jpg   # training image: sanity check only
+
+# Side-effect check, fixed 2026-11-05 BEFORE training: could C4 have learned that pale translucent things
+# are normal? A PROXY on synthetic data, not a validation on real defects. Both models run on the shared
+# synthetic validation stream: rng(seed + val.seed_offset, 0, i) on the validation backgrounds, no training
+# augmentation; i < 400 is the training validation set itself. That set alone holds only about 7 translucent
+# objects (one object = 14 points), too few for a 5-point rule, so the same stream is extended to n_images.
+# Per object:
+#   detected     a predicted region (prob >= 0.5, 8-connected) overlaps the object's mask
+#   detected_ng  such a region also has >= ng_area_px
+# Groups are tags, an object can have several; `other` = none of them:
+#   translucent   opacity < 1
+#   low_contrast  visibility score `low` <= low_contrast_low_max (about the lowest 11% of objects;
+#                 the median of translucent objects is about 1.1)
+#   thin          equivalent width <= thin_width_max_px (where the width-dependent visibility limit starts to apply)
+# Size: spec = long side >= spec_long_side_px (lower end of the smallest specified defect, 35-40 px).
+# Flag: a spec-size group in flag_groups whose rate (either measure) drops by more than flag_drop_points.
+side_effect_c4:
+  n_images: 25000            # about 300 translucent spec-size objects (measured rate 24 per 2000 images)
+  low_contrast_low_max: 1.5
+  thin_width_max_px: 8
+  spec_long_side_px: 35
+  flag_groups: [translucent, low_contrast]
+  flag_drop_points: 5.0

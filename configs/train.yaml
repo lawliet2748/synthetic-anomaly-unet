@@ -1,0 +1,43 @@
+# UNet training settings shared by ALL experiments (steps, schedule, seed must be identical).
+# Usage: python scripts/train.py --config configs/exp_B.yaml [--train-config configs/train.yaml]
+seed: 0
+
+model:
+  arch: Unet
+  encoder: resnet34            # e.g. efficientnet-b3 (smp encoder name)
+  encoder_weights: imagenet
+  # input normalisation = ImageNet statistics of the chosen encoder
+
+loss:
+  dice_weight: 1.0
+  focal_weight: 1.0
+  focal_gamma: 2.0
+
+optim:
+  name: adamw
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  warmup_steps: 500
+  schedule: cosine             # cosine decay to min_lr_frac * lr after warmup
+  min_lr_frac: 0.02
+  grad_clip: 1.0
+
+train:
+  steps: 30000                 # full run; smoke test overrides with --steps
+  batch_size: 16               # docs/DESIGN.md: bf16, batch 16, no accumulation
+  amp_dtype: bf16
+  num_workers: 8
+  prefetch_factor: 2            # batches are uint8 (~26 MB); keeps shared memory small on Windows
+  log_every: 20
+  val_every: 1000
+  ckpt_every: 5000
+
+val:
+  bg_list: splits/val_bg.txt   # never train_bg / test
+  n_images: 400                # fixed synthetic validation set (own synthesis of each experiment)
+  seed_offset: 1000            # val rng = (seed + seed_offset, 0, i)
+  threshold: 0.5               # binary mask threshold
+  image_score: max_prob        # image-level score for recall / FP on the synthetic val set
+  image_threshold: 0.5
+  best_metric: val/pixel_iou   # checkpoint selection (synthetic val only; NOT comparable across experiments)
+  n_viz: 12

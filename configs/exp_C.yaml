@@ -1,0 +1,6 @@
+# Experiment C: B's sources 70% (real/procedural kept at 85/15 inside) + A's sources 30%
+# (coco/dtd 50/50), everything harmonised.
+base: configs/synth_base.yaml
+name: exp_C
+harmonize: true
+sources: {real: 0.595, procedural: 0.105, coco: 0.15, dtd: 0.15}

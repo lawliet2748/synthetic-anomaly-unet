@@ -1,0 +1,32 @@
+# Base for exp_C3 (decided 2026-10-13): synth_base.yaml + light1, pass_extra and the seven new lightings
+# as backgrounds. Everything not listed here is inherited unchanged (sizes, visibility, fake pastes,
+# augmentation); identical to synth_base_v2.yaml except the background sources.
+extends: configs/synth_base.yaml
+
+# training backgrounds: every lighting source has the SAME weight (1/9), so large sources
+# (train_bg_extra 1568) do not dominate small ones (train_bg 220). Fake pastes take their patch
+# from the same source as the background.
+backgrounds:
+  - {list: splits/train_bg.txt, weight: 0.111111}
+  - {list: splits/train_bg_extra.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits7_arm2.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits7_arm3.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits7_arm4.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits8_arm1.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits13_arm4.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits14_arm1.txt, weight: 0.111111}
+  - {list: splits/train_bg_kits14_arm3.txt, weight: 0.111111}
+# fixed synthetic validation set drawn the same way from the validation backgrounds
+val_backgrounds:
+  - {list: splits/val_bg.txt, weight: 0.111111}
+  - {list: splits/val_bg_extra.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits7_arm2.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits7_arm3.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits7_arm4.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits8_arm1.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits13_arm4.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits14_arm1.txt, weight: 0.111111}
+  - {list: splits/val_bg_kits14_arm3.txt, weight: 0.111111}
+
+# relative colour mode of real assets: white point = each background image's own Lab mean (as C2)
+relative_wb: per_background

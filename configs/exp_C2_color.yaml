@@ -1,0 +1,6 @@
+# C2 colour: exp_C synthesis (same sources, harmonised) on light1 + pass_extra backgrounds.
+base: configs/synth_base_v2.yaml
+name: exp_C2_color
+harmonize: true
+sources: {real: 0.595, procedural: 0.105, coco: 0.15, dtd: 0.15}
+input: {gray: false}

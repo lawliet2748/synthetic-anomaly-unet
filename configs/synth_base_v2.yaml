@@ -1,0 +1,16 @@
+# Base for the C2 experiments (decided 2026-09-30): synth_base.yaml + pass_extra backgrounds.
+# Everything not listed here is inherited unchanged (sizes, visibility, fake pastes, augmentation).
+extends: configs/synth_base.yaml
+
+# training backgrounds: light1 train_bg (220) and pass_extra train_bg_extra (1568), drawn 50/50
+backgrounds:
+  - {list: splits/train_bg.txt, weight: 0.5}
+  - {list: splits/train_bg_extra.txt, weight: 0.5}
+# fixed synthetic validation set drawn the same way from the validation backgrounds
+val_backgrounds:
+  - {list: splits/val_bg.txt, weight: 0.5}
+  - {list: splits/val_bg_extra.txt, weight: 0.5}
+
+# relative colour mode of real assets: white point = each background image's own Lab mean
+# (instead of the global light1 mean), so assets follow the white balance of the image they sit on
+relative_wb: per_background

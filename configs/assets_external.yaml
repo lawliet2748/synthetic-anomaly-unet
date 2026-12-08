@@ -1,0 +1,38 @@
+# External asset library for experiments A and C (scripts/build_external_assets.py).
+# Every asset is an object/polygon silhouette with alpha; never a full rectangle.
+seed: 0
+feather_px: 1.5          # same inward alpha ramp as the real assets
+# Stored long side in working-scale px. Synthesis only scales DOWN from here; the synthesis
+# scale range is ~20-25 px (min) to ~214 px (largest real material object), see docs/DESIGN.md.
+store_long_side: 224
+
+coco:
+  images: data/external/coco/val2017
+  annotations: data/external/coco/annotations/instances_val2017.json
+  out_dir: data/assets/coco
+  n_target: 3000
+  per_category_cap: 60          # spread over categories (80 in COCO)
+  min_area: 2000                # original-image px
+  min_long_side: 64             # original px; smaller objects would need upscaling
+  border_margin_px: 2           # bbox touching the image border = truncated -> drop
+  min_main_component: 0.9       # largest connected component / mask area (drop fragmented / occluded)
+  max_rect_fill: 0.95           # mask area / min-area-rect area; drop near-perfect rectangles
+
+dtd:
+  images: data/external/dtd/dtd/images
+  out_dir: data/assets/dtd
+  n_target: 2000
+  src_crop_range: [64, 448]     # source crop long side; always resized to store_long_side
+                                # (small crops are magnified = coarse texture)
+  aspect_range: [1.0, 3.0]      # long / short of the crop
+  polygon:
+    n_vertices: [5, 14]
+    radius_jitter: [0.15, 0.55] # relative std of vertex radius (star-shaped polygon)
+    smooth_prob: 0.5            # chance to round the polygon into a blob
+    smooth_sigma_frac: 0.06     # blur sigma as a fraction of the long side, then re-threshold
+    max_fill: 0.85              # polygon area / bbox area; resample if more rectangular
+
+viz:
+  out_dir: outputs/viz/assets_external
+  n_show: 64
+  cell_px: 112

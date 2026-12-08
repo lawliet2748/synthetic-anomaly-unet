@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+runs/
+outputs/
+splits/
+deploy/models/
+*.onnx
+*.pt
+*.pth
+.claude/

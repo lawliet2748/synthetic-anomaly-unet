@@ -1,0 +1,43 @@
+# Stain augmentation v2 for the defect detector (2026-11-09): direct transfer of the one
+# real stain (production_fp, line-confirmed NOT a foreign object), made more realistic than v1:
+# one value per quantity, uniform inside the real stain's shape, narrow edge feather; pins always from
+# the target background. The stain generator (UNet) is kept only as a demo tool and is NOT used here.
+# Step 1 (this file): transfer + checks. Step 2 (exp_C5_color) waits for the user's confirmation.
+source_config: configs/stain_gen.yaml   # real stain, clean estimate, low-pass sigma (unchanged)
+seed: 0
+
+feather_sigma_px: 0.7       # Gaussian edge feather; 10-90 % edge width = 2.56 sigma = ~1.8 px
+calibration_iters: 3        # uniform values chosen so that the SAME measurement (src/stain_aug.stain_metrics)
+                            # of the v2 stain on the clean estimate gives the real stain's averages over its shape
+
+augment:
+  rotation_deg: [0, 360]
+  scale: [0.7, 1.5]         # as the stain generator (user 2026-11-09)
+  flip_prob: 0.5
+  elastic: {prob: 0.8, alpha_px: [1.0, 4.0], sigma_px: 5.0}
+  strength: [0.75, 1.333]   # multiplies (r - 1), (k - 1), da, db; log-uniform -> geometric centre 1.0 = the real stain
+  strength_log: true
+  hue_deg: [-15, 15]
+  chroma: [0.8, 1.2]
+placement_margin_px: 8
+
+# ---- step 1 checks (validation backgrounds only; no test.txt; production_fp never used as a background)
+check:
+  same_position_list: splits/val_bg_kits7_arm2.txt
+  detector_run: runs/exp_C4_color
+  seed_offset: 3000017
+  n_per_kits7: 32           # kits7_arm2 validation backgrounds (8 images x 4 placements)
+  other_lists:              # the other validation backgrounds, 4 each -> 32
+    - splits/val_bg.txt
+    - splits/val_bg_extra.txt
+    - splits/val_bg_kits7_arm3.txt
+    - splits/val_bg_kits7_arm4.txt
+    - splits/val_bg_kits8_arm1.txt
+    - splits/val_bg_kits13_arm4.txt
+    - splits/val_bg_kits14_arm1.txt
+    - splits/val_bg_kits14_arm3.txt
+  n_per_other: 4
+  out_dir: outputs/stain_aug_check
+
+cost:                       # cost figure: actual wall-clock time spent on v2 (start of this work)
+  work_started: "2026-11-09 14:35:07"

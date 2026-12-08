@@ -1,0 +1,88 @@
+seed: 0
+
+paths:
+  light1_clean: data/raw/light1_clean
+  light1_defect: data/raw/light1_defect
+  light2_defect: data/raw/light2_defect
+  pass_extra: data/raw/pass_extra        # old-system PASS images (09-18..09-24); TEST ONLY
+  splits: splits
+  viz: outputs/viz
+
+# Seven new lightings (received 2026-10-13, all old-system PASS, 10-07..10-12).
+# scripts/import_new_lighting.py: source folder name -> data/raw/<name> (one copy per unique image).
+new_lighting:
+  source_dir: incoming_new_lighting
+  folders:
+    Kits7_arm2_socket: kits7_arm2
+    Kits7_arm3_Socket: kits7_arm3
+    Kits7_arm4_Socket: kits7_arm4
+    Kits8_arm1_Socket: kits8_arm1
+    Kits13_arm4_Socket: kits13_arm4
+    Kits14_arm1_Socket: kits14_arm1
+    Kits14_arm3_Socket: kits14_arm3
+
+# Shared by training, synthesis, inference and evaluation (src/preprocess.py).
+preprocess:
+  mode: size          # size: resize to `size` (non-uniform); scale: multiply by `scale`
+  size: [640, 640]    # [width, height]
+  scale: 0.56         # kept for later, unused while mode == size
+  interp: area        # area | linear | cubic | nearest
+
+split:
+  n_test_clean: 50    # latest light1_clean by timestamp
+  n_val_bg: 30        # the ones immediately before test_clean
+  # pass_extra (decided 2026-09-30 BEFORE training on it; do not change afterwards):
+  #   time-sorted; images at/after test_from -> test_pass_extra (all kept, flagged ones included);
+  #   before -> training period: images in exclude_list are dropped (may contain real defects),
+  #   the latest val_frac of the rest -> val_bg_extra, the remainder -> train_bg_extra.
+  pass_extra:
+    folder: pass_extra
+    test_from: "2026-09-23-00-00-00"
+    exclude_list: splits/pass_extra_flagged.txt
+    val_frac: 0.05
+  # seven new lightings (decided 2026-10-13 BEFORE training on them; do not change afterwards):
+  #   per lighting, time-sorted; latest test_frac -> test_lighting (type test_lighting, light=<name>);
+  #   the rest minus `defects` -> latest val_frac = val_bg_<name>, remainder = train_bg_<name>.
+  #   `defects` (judged real foreign objects by the user 2026-10-13) all go to test (type lighting_defect),
+  #   never to backgrounds or assets. Not annotated (no mask): image-level NG only.
+  new_lighting:
+    test_frac: 0.2
+    val_frac: 0.05
+    defects:
+      - {id: K73-01, folder: kits7_arm3, ts: "2026-10-08-02-45-25", category: dark_translucent_object}
+      - {id: K73-02, folder: kits7_arm3, ts: "2026-10-08-08-32-18", category: dark_translucent_object}
+      - {id: K73-03, folder: kits7_arm3, ts: "2026-10-08-15-36-08", category: dark_translucent_object}
+  # production false-NG images (decided 2026-11-05): training background of exp_C4_color only, never
+  # used for an evaluation conclusion. data/raw/production_feedback/fp_log.csv records each one.
+  production_fp:
+    - data/raw/production_feedback/2026-11-02-20-11-54.jpg
+
+annotate:
+  sam_model: vit_h
+  sam_checkpoint: data/external/sam/sam_vit_h_4b8939.pth
+  crop_size: null       # e.g. 1024: embed a crop around the first click (for working scales > SAM input)
+  out_dir: data/annotations
+  host: 127.0.0.1
+  port: 7860
+
+train:
+  batch_size: 16
+  grad_accum: 1
+  amp_dtype: bf16
+  num_workers: 8
+
+# Whole-image geometric augmentation, applied to the BACKGROUND before pasting objects.
+# Masks come only from pasted alpha and are never warped (no mirrored objects unlabeled).
+# Covers light1 vs light2 crop/pose differences measured by scripts/scale_check.py
+# (y +1.2%, ~0.5 deg rotation, max hole offset 8.6 px at working scale).
+synth_geom_aug:
+  scale_x: [0.98, 1.02]
+  scale_y: [0.98, 1.02]
+  rotate_deg: [-1.0, 1.0]
+  translate_px: [-10, 10]   # in working-scale pixels, sampled per axis
+  border: reflect           # fill mode for exposed borders
+
+# Per-source override: light2 is already at working scale, skip resizing.
+sources:
+  light2_defect:
+    preprocess: none
